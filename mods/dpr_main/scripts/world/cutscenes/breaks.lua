@@ -81,9 +81,11 @@ return {
         end
         cutscene:text("* \"[color:red]99999999999999999999999\n999999999999999999999999\n999999999999999999999999[color:reset]\"", "noportrait_impersonation", "dess")
         local chara = cutscene:getCharacter("chara")
+        chara:setAnimation("no")
         cutscene:walkTo(chara, 724, 382, 0.3, "right")
         cutscene:text("* I do NOT do that", nil, "chara")
         cutscene:walkTo(chara, 872, 260.667, 0.3, "left")
+        chara:resetSprite()
         cutscene:wait(0.3)
         cutscene:walkTo(chara, 872, 260.667, 0, "down")
         cutscene:text("* \"I am Susie deltarune~~~\"", "susie_impersonation", "dess")

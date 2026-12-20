@@ -48,7 +48,11 @@ function item:init()
 end
 
 function item:onWorldUse()
+    if Game:getFlag("Apple", false) == true then
     Game.world:startCutscene("shared_cutscenes", "good_apple")
+    else
+    Game.world:showText("* ...Now doesn't seem like a good time.")
+    end
 end
 
 return item
