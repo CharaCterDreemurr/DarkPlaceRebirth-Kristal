@@ -71,6 +71,7 @@ function actor:init()
 
 		-- Cutscene animations
         ["jump_ball"]           = {"ball", 1/15, true},
+        ["jump_ball_slow"]      = {"ball", 4/30, true},
 		["sit"]               	= {"sit", 4/30, true},
 
 		["dance"]               = {"dance", 1/10, true},
@@ -78,14 +79,21 @@ function actor:init()
         ["pirouette"]           = {"pirouette", 4/30, true},
         
         -- Rhythm Game
-        ["rhythm_game/idle"]      = {"rhythm_game/idle", 0, false},
-        ["rhythm_game/ready"]     = {"rhythm_game/sing_polite_closed", 0, false},
-        ["rhythm_game/play"]      = {"rhythm_game/sing_polite", 0, false},
-        ["rhythm_game/play_rude"] = {"rhythm_game/sing_rude", 0, false},
-        ["rhythm_game/clap"]      = {"rhythm_game/clap", 0, false},
-        ["rhythm_game/clap_wait"] = {"rhythm_game/clap_wait", 0, false},
-        ["rhythm_game/cuss"]      = {"rhythm_game/cuss", 0, false},
-        ["rhythm_game/shock"]     = {"rhythm_game/shock", 0, false},
+        ["rhythm_game/idle"]         = {"rhythm_game/idle", 0, false},
+        ["rhythm_game/ready"]        = {"rhythm_game/sing_polite_closed", 0, false},
+        ["rhythm_game/ready_lc"]     = {"rhythm_game/sing_polite_closed_lc", 0, false},
+        ["rhythm_game/play"]         = {"rhythm_game/sing_polite", 0, false},
+        ["rhythm_game/play_lc"]      = {"rhythm_game/sing_polite_lc", 0, false},
+        ["rhythm_game/play_rude"]    = {"rhythm_game/sing_rude", 0, false},
+        ["rhythm_game/play_rude_lc"] = {"rhythm_game/sing_rude_lc", 0, false},
+        ["rhythm_game/clap"]         = {"rhythm_game/clap", 0, false},
+        ["rhythm_game/clap_lc"]      = {"rhythm_game/clap_lc", 0, false},
+        ["rhythm_game/clap_wait"]    = {"rhythm_game/clap_wait", 0, false},
+        ["rhythm_game/clap_wait_lc"] = {"rhythm_game/clap_wait_lc", 0, false},
+        ["rhythm_game/cuss"]         = {"rhythm_game/cuss", 0, false},
+        ["rhythm_game/cuss_lc"]      = {"rhythm_game/cuss_lc", 0, false},
+        ["rhythm_game/shock"]        = {"rhythm_game/shock", 0, false},
+        ["rhythm_game/shock_lc"]     = {"rhythm_game/shock_lc", 0, false},
     }
 
     self.animations_serious = {
@@ -190,25 +198,32 @@ function actor:init()
         ["sneak/right"] = {2, 3},
 
         --- Climbing offsets
-        ["climb/climb"] = {-4, 8},
-        ["climb/charge"] = {-4, 11},
-        ["climb/slip_left"] = {-4, 8},
-        ["climb/slip_right"] = {-4, 8},
-        ["climb/land_left"] = {-4, 8},
-        ["climb/land_right"] = {-4, 8},
-        ["climb/jump_up"] = {-4, 8},
-        ["climb/jump_left"] = {-4, 8},
-        ["climb/jump_right"] = {-4, 8},
+        ["climb/climbing"] = {-5, -15},
+        ["climb/fall"] = {-3, -14},
+        ["climb/charge"] = {-4, -12},
+        ["climb/charge_right"] = {-4, -12},
+        ["climb/charge_left"] = {-4, -12},
+        ["climb/slip_right"] = {-3, -13},
+        ["climb/slip_left"] = {-2, -13},
+        ["climb/jump_up"] = {-4, -13},
+        ["climb/land_right"] = {-4, -13},
+        ["climb/land_left"] = {-4, -13},
         
         -- Rhythm Game
-        ["rhythm_game/idle"]      = {0, 0},
-        ["rhythm_game/ready"]     = {-5, 1},
-        ["rhythm_game/play"]      = {-5, 1},
-        ["rhythm_game/play_rude"] = {-5, 1},
-        ["rhythm_game/clap"]      = {-5, 1},
-        ["rhythm_game/clap_wait"] = {-5, 1},
-        ["rhythm_game/cuss"]      = {-5, 1},
-        ["rhythm_game/shock"]     = {-5, 1},
+        ["rhythm_game/idle"]         = {0, 0},
+        ["rhythm_game/ready"]        = {-5, 1},
+        ["rhythm_game/ready_lc"]     = {-5, 1},
+        ["rhythm_game/play"]         = {-5, 1},
+        ["rhythm_game/play_lc"]      = {-5, 1},
+        ["rhythm_game/play_rude"]    = {-5, 1},
+        ["rhythm_game/play_rude_lc"] = {-5, 1},
+        ["rhythm_game/clap"]         = {-5, 1},
+        ["rhythm_game/clap_lc"]      = {-5, 1},
+        ["rhythm_game/clap_wait"]    = {-5, 1},
+        ["rhythm_game/clap_wait_lc"] = {-5, 1},
+        ["rhythm_game/cuss"]         = {-5, 1},
+        ["rhythm_game/cuss_lc"]      = {-5, 1},
+        ["rhythm_game/shock"]        = {-5, 1},
     }
 
     self.mirror_sprites = {

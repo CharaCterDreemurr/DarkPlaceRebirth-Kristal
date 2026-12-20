@@ -317,7 +317,11 @@ end
 
 ---@return boolean
 function Music:isPlaying()
-    return self.started
+    -- TODO: figure out why self.started never sets itself to false once the music is done
+    if self.source then
+        return self.source:isPlaying()
+    end
+    return false
 end
 
 ---@return boolean
@@ -352,19 +356,13 @@ local function getPlaying()
 end
 
 local function stop()
-    for _,handler in ipairs(_handlers) do
-        if handler.source and handler.source:isPlaying() then
-            handler.source:stop()
-        end
+    for _, handler in ipairs(_handlers) do
+        handler:stop()
     end
 end
 
 local function clear()
-    for _,handler in ipairs(_handlers) do
-        if handler.source then
-            handler.source:stop()
-        end
-    end
+    stop()
     _handlers = {}
 end
 

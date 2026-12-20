@@ -242,7 +242,7 @@ end
 
 function lib:postLoad()
     if self.data_changed then
-        Logging.info("Save data was changed for retrocompatibility. Creating backup and saving!")
+        Logging.infoNotify("Save data was changed for retrocompatibility. Creating backup and saving!")
         local time = os.date("*t")
         -- This level of details is useless, yes. But I like wasting computer ressources
         local time_id =
@@ -253,7 +253,8 @@ function lib:postLoad()
                         StringUtils.pad(tostring(time.min or 0), 2, true, "0") ..
                         StringUtils.pad(tostring(time.sec or 0), 2, true, "0")
         local data = Kristal.getSaveFile()
-        love.filesystem.write("saves" .. "/file_" .. (Game.save_id or "unknown") .. "_" .. time_id .. ".json_backup", JSON.encode(data))
+        love.filesystem.createDirectory("saves/backup")     -- look the save folder is already messy enough
+        love.filesystem.write("saves/backup" .. "/file_" .. (Game.save_id or "unknown") .. "_" .. time_id .. ".json_backup", JSON.encode(data))
         Kristal.saveGame(nil, applyRetroChangesToSave(data, self.diff_data))
         TableUtils.clear(self.diff_data)
         self.diff_data = nil

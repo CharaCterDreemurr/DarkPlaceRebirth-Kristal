@@ -2,7 +2,8 @@
 --modRequire("scripts/main/utils_general")
 
 function Mod:init()
-    print("Loaded "..self.info.name.."!")
+    Mod.logger = Logger("Dark Place", ConsoleFormatting({ 0, 0, 1 }, {EscapeSequences.FOREGROUND_BLUE}))
+    Mod.logger:info("Loaded "..self.info.name.."!")
 
     self.voice_timer = 0
     self.pipis_timer = 0
@@ -20,6 +21,32 @@ function Mod:init()
 
     self:makeSpellsMissAgainstJackenstein()
 	self:doKikkyWorldHooks()
+	self:createEvents()
+end
+
+function Mod:createEvents()
+    --Verlet Rope
+    Game:registerEvent("verlet_rope", function(data)
+        return VerletRope(data)
+    end)
+end
+
+function Mod:preUpdate()
+    if Game.world then
+		for _, obj in ipairs(Game.world.children) do
+			if obj and obj.active and obj.preUpdate then
+				obj:preUpdate()
+			end
+		end
+	end
+end
+
+function Mod:postUpdate()
+	for _, obj in ipairs(Game.world.children) do
+		if obj and obj.active and obj.postUpdate then
+			obj:postUpdate()
+		end
+	end
 end
 
 function Mod:postInit(new_file)
@@ -187,6 +214,9 @@ function Mod:postInit(new_file)
     end
     
     if not Game:getFlag("FUN") then
+        if not new_file then
+            Mod.logger:warnNotify("FUN Value was not found! A new one will be set. Please save your game!")
+        end
         local random = love.math.random(1,100)
         Game:setFlag("FUN", random)
     end
@@ -282,25 +312,7 @@ function Mod:initializeImportantFlags(new_file)
     end
 end
 
-function Mod:postLoad()
-    -- Switch to the very cool debug mode!...?
-
-    if not Game:getFlag("FUN") then
-        local random = love.math.random(1,100)
-        Game:setFlag("FUN", random)
-    end
-
-    if (Game:getFlag("FUN") >= 90 or Game.save_name == "JOEY") and love.math.random() < 0.1 then
-        if Game.world and Game.world:hasCutscene() then
-            Game.world:stopCutscene()
-        end
-        Game:setFlag("FUN", love.math.random(1,100))
-        local save_data = Utils.copy(Game:save(Game.world.player:getPosition()), true)
-        Kristal.clearModState()
-        Kristal.DebugSystem:refresh()
-        Kristal.setState("Debug", save_data)
-    end
-    
+function Mod:postLoad()    
     if type(MicController) == "function" or type(MicController) == "table" then
         self.mic_controller = MicController()
         if self.mic_controller ~= nil then
@@ -315,6 +327,22 @@ function Mod:postLoad()
                 self.mic_controller.mic_sensitivity = Game:getFlag("microphone_sensitivity", 0.5)
             end
         end
+    end
+
+    -- Switch to the very cool debug mode!...?
+    if (Game:getFlag("FUN", 0) >= 90 or Game.save_name == "JOEY") and love.math.random() < 0.1 then
+        Game:setFlag("FUN", love.math.random(1,100))
+        Kristal.pushState("Debug")
+        -- bullshiiiiiit
+        -- The intro cutscene gets setup like 1 frame after the state switches
+        -- meaning it will make Game.world.music starts playing during the Debug event, which is not nice
+        -- So we have to shoot it in the back as soon as it dares play a note
+        Kristal.Stage.timer:during(1, function()
+            if not Mod or not Game then return false end
+            if Game:getActiveMusic():isPlaying() then
+                Game:getActiveMusic():pause()
+            end
+        end)
     end
 end
 
@@ -1009,64 +1037,6 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
-    local spell = Registry.getSpell("multiflare")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        Game.battle:incTemp(12)
-        
-        user:setAnimation("battle/multiflare")
-
-        Game.battle.timer:after(1/4, function()
-            for i = 1, 10, 1 do
-                Game.battle.timer:after((i * 0.15), function()
-                    if #Game.battle:getActiveEnemies() >= 1 then
-                        target = Game.battle:getActiveEnemies()[love.math.random(1,#Game.battle:getActiveEnemies())]
-
-                        if target.id == "darkclone/brenda" then
-                            local skillknow = false
-                            for _, v in ipairs(target.usedskills) do
-                                if v == "multiflare" then
-                                    skillknow = true
-                                end
-                            end
-                            if skillknow == false then
-                                table.insert(target.usedskills, "multiflare")
-                            end
-                            if target.powder then
-                                target.defense = Game:getPartyMember("brenda"):getStat("defense") + Game:getPartyMember("brenda"):getStat("magic") / 2
-                                target.powder_immunity = true
-                            end
-                        end
-
-                        Assets.playSound("noise")
-                        local x, y = user:getRelativePos(user.width, user.height/2 - 4, Game.battle)
-                        local tx, ty = target:getRelativePos(target.width/2, target.height/2, Game.battle)
-                        if Game.battle.encounter.is_jackenstein then
-                            ty = ty - 60
-                        end
-                        local flare = MultiFlareFireball(x, y, tx, ty, function(miss)
-                            if miss    then
-                                target:hurt(0, user)
-                            else
-                                local damage = self:getDamage(user, target)
-                                target:hurt(damage, user)
-                                if target.powder then
-                                    Assets.playSound("bomb")
-                                end
-                            end
-                        end)
-                        flare.layer = BATTLE_LAYERS["above_ui"]
-                        Game.battle:addChild(flare)
-                    end
-                end)
-            end
-        end)
-
-        Game.battle.timer:after(3, function()
-            Game.battle:finishActionBy(user)
-        end)
-
-        return false
-    end)
     local spell = Registry.getSpell("starshot")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local targetX, targetY = target:getRelativePos(target.width/2, target.height/2, Game.battle)
@@ -1322,5 +1292,16 @@ function Mod:getPartyNPCProperties(map, pm_id)
         end
     elseif map.id == "floor2/dev/dance" then
         return { cutscene = "danceroom." .. pm_id, animation = "dance" }
+    end
+end
+
+function Mod:c4lCreateFilterFX(type, properties)
+    local fxtype = (type or "hsv"):lower()
+    if fxtype == "hsv" then
+        return HSVShiftFX()
+    elseif fxtype == "blue_glows" then
+        return ShaderFX("blue_glows")
+    elseif fxtype == "prophecyscroll" then
+        return ProphecyScrollFX()
     end
 end
