@@ -8,6 +8,8 @@ function lib:init()
     self:initTaunt()
     self:initBattleTaunt()
     self:setMusicPitches()
+
+    self.voice_timer = 0
 end
 
 function lib:postInit(new_file)
@@ -311,22 +313,26 @@ function lib:getSoulColor()
     end
 end
 
+function lib:preUpdate(dt)
+    self.voice_timer = MathUtils.approach(self.voice_timer, 0, DTMULT)
+end
+
 function lib:postUpdate()
     self:updateTaunt()
     self:updateBattleTaunt()
 
     if Game.save_name == "MERG" then
         for _, party in ipairs(Game.party) do
-            if party.health > 1 then
-                party.health = 1
+            if party:getHealth() > 1 then
+                party:setHealth(1)
             end
-            if party.stats.health ~= 1 then
-                party.stats.health = 1
+            if party:getStat("health") ~= 1 then
+                party:increaseStat("health", 1 - party:getStat("health"))
             end
         end
         if Game.battle then
             Game.battle:targetAll()
-            for _,enemy in ipairs(Game.battle:getActiveEnemies()) do
+            for _, enemy in ipairs(Game.battle:getActiveEnemies()) do
                 enemy.current_target = "ALL"
             end
         end
@@ -1035,6 +1041,18 @@ function lib:setRankedDoorStatus(rank, bool)
     door_ranks_status[rank] = bool
     Game:setFlag("tvfloor_ranking_doors", door_ranks_status)
     return door_ranks_status[rank]
+end
+
+function lib:onTextSound(sound, node)
+    if sound == "elysia" then
+        if self.voice_timer <= 0 then
+            local pitch_rando = MathUtils.random(0.2)
+			Assets.stopAndPlaySound("voice/elysia", 1, 1 + pitch_rando)
+            Assets.playSound("voice/elysia", 0.6, 2 + pitch_rando*2)
+			self.voice_timer = 2
+        end
+        return true
+    end
 end
 
 return lib
